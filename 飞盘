@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>飞盘人格测试 · 毒舌盘学分析</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: linear-gradient(145deg, #f9f3e8 0%, #f0e7dc 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            padding: 24px 16px 48px;
+            min-height: 100vh;
+            color: #2d2a24;
+        }
+        .container { max-width: 680px; margin: 0 auto; }
+        .card {
+            background: rgba(255, 252, 245, 0.98);
+            border-radius: 48px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.12);
+            padding: 28px 24px 36px;
+            border: 1px solid rgba(230, 200, 160, 0.5);
+        }
+        .hero-icon {
+            background: #c27e2e;
+            width: 70px;
+            height: 70px;
+            border-radius: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            box-shadow: 0 12px 18px -8px rgba(194,126,46,0.4);
+        }
+        .hero-icon i { font-size: 38px; color: white; }
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            background: linear-gradient(135deg, #b45f1b, #e5973b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+        }
+        .sub {
+            text-align: center;
+            color: #7f6148;
+            font-weight: 600;
+            margin-bottom: 28px;
+            font-size: 0.9rem;
+            border-bottom: 2px dotted #ecd9c0;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 8px;
+        }
+        .desc {
+            text-align: center;
+            color: #5e4b38;
+            line-height: 1.5;
+            margin: 20px 0 28px;
+            font-size: 1rem;
+        }
+        .btn-start {
+            background: linear-gradient(105deg, #c27e2e, #de9d48);
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 1.25rem;
+            padding: 14px 20px;
+            width: 100%;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 10px 15px -8px #b45f1b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-start:hover { transform: scale(0.97); background: linear-gradient(105deg, #a8681f, #cc893b); }
+        .progress-area { margin-bottom: 28px; }
+        .progress-text { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; color: #b45f1b; margin-bottom: 6px; }
+        .progress-bar-bg { background: #ede0d2; border-radius: 30px; height: 10px; overflow: hidden; }
+        .progress-fill { background: #c27e2e; width: 0%; height: 100%; border-radius: 30px; transition: width 0.2s ease; }
+        .question-text { font-size: 1.65rem; font-weight: 700; line-height: 1.3; margin: 12px 0 24px; color: #2f241b; }
+        .options-grid { display: flex; flex-direction: column; gap: 14px; margin: 20px 0 32px; }
+        .option-item {
+            background: #ffffff;
+            border: 1.5px solid #e6d5c2;
+            border-radius: 40px;
+            padding: 14px 20px;
+            font-weight: 500;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #4d3824;
+        }
+        .option-item i { width: 24px; color: #c9ad8b; font-size: 1.2rem; }
+        .option-item.selected {
+            background: #fff0e0;
+            border-color: #c27e2e;
+            box-shadow: 0 4px 10px rgba(194,126,46,0.15);
+            color: #b45f1b;
+        }
+        .option-item.selected i { color: #c27e2e; }
+        .nav-buttons { display: flex; justify-content: space-between; gap: 15px; margin-top: 12px; }
+        .nav-btn {
+            background: #f5ede4;
+            border: none;
+            padding: 12px 0;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            flex: 1;
+            transition: 0.15s;
+            color: #7b5a3e;
+        }
+        .nav-btn.primary { background: #c27e2e; color: white; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .nav-btn:active { transform: scale(0.97); }
+        .result-badge { text-align: center; margin-bottom: 20px; }
+        .personality-name { font-size: 2.1rem; font-weight: 800; background: linear-gradient(125deg, #b45f1b, #c28947); background-clip: text; -webkit-background-clip: text; color: transparent; margin: 5px 0; }
+        .personality-desc {
+            background: #fff7ef;
+            padding: 18px 20px;
+            border-radius: 32px;
+            margin: 20px 0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #4f3a28;
+            border-left: 5px solid #de9d48;
+        }
+        .radar-container { margin: 20px 0; background: white; border-radius: 32px; padding: 10px; }
+        canvas { max-height: 280px; width: 100%; }
+        .share-btn, .retake-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-top: 12px;
+            border: none;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .share-btn { background: #efe3d6; color: #b45f1b; border: 1px solid #e2ceb8; }
+        .retake-btn { background: #c27e2e; color: white; }
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d2a24;
+            color: #ffecce;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            z-index: 999;
+            opacity: 0;
+            transition: 0.2s;
+            pointer-events: none;
+        }
+        footer { text-align: center; font-size: 0.7rem; color: #b28b66; margin-top: 30px; }
+        @media (max-width: 480px) { .card { padding: 22px 18px 28px; } .question-text { font-size: 1.4rem; } .personality-name { font-size: 1.7rem; } }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="startScreen" class="card">
+        <div class="hero-icon"><i class="fas fa-frisbee"></i></div>
+        <h1>飞盘人格毒舌版</h1>
+        <div style="text-align: center;"><span class="sub">🤡 盘圈照妖镜 · 测完别哭</span></div>
+        <div class="desc">
+            <i class="fas fa-skull" style="margin-right: 6px; color:#c27e2e;"></i> 
+            14种毒死人设，精准解剖你在飞盘场上的真实面目。<br>
+            友情提示：玻璃心请深呼吸。
+        </div>
+        <button class="btn-start" id="startBtn"><i class="fas fa-play"></i> 接受审判</button>
+        <footer>⚡ 毒舌仅供娱乐 · 盘场开心第一</footer>
+    </div>
+
+    <div id="quizScreen" class="card hidden">
+        <div class="progress-area">
+            <div class="progress-text"><span id="qCounter">第1题</span><span id="qPercent">0%</span></div>
+            <div class="progress-bar-bg"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-grid" id="optionsContainer"></div>
+        <div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn"><i class="fas fa-arrow-left"></i> 上一题</button>
+            <button class="nav-btn primary" id="nextBtn">下一题 <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <div id="resultScreen" class="card hidden">
+        <div class="result-badge">
+            <i class="fas fa-frog" style="font-size: 40px; color:#c27e2e;"></i>
+            <div class="personality-name" id="personalityName">甩锅艺术家</div>
+            <div style="font-size: 0.85rem; background:#fff2e6; display: inline-block; padding: 4px 16px; border-radius: 40px;">🔥 你的真实盘场面目</div>
+        </div>
+        <div class="personality-desc" id="personalityDesc">
+            毒舌诊断加载中...
+        </div>
+        <div class="radar-container">
+            <canvas id="radarChart" width="400" height="280" style="max-width:100%; height:auto;"></canvas>
+        </div>
+        <button class="share-btn" id="shareResultBtn"><i class="fas fa-skull-crossbones"></i> 分享毒舌人设</button>
+        <button class="retake-btn" id="retakeBtn"><i class="fas fa-redo-alt"></i> 重新被骂</button>
+        <footer>⚡ 欧几里得匹配 · 准得离谱</footer>
+    </div>
+</div>
+<div id="toastMsg" class="toast-msg">📋 已复制，快让盘友也来挨骂！</div>
+
+<script>
+    // 六个维度
+    const DIMENSIONS = ["throw", "speed", "defense", "stamina", "tactics", "teamwork"];
+    const DIM_NAMES_CN = ["投掷技巧", "速度爆发", "防守压迫", "耐力持久", "战术意识", "团队精神"];
+
+    // ======================= 题目库（保留原生动有趣的题目）=======================
+    const QUESTIONS = [
+        { text: "在飞盘场上，你更享受哪个角色？", options: [
+            { text: "🎯 控盘手 / Handler —— 组织进攻，指挥调度", scores: [3,0,0,1,2,2] },
+            { text: "⚡ 深位跑锋 / Deep Cutter —— 长传冲刺，撕裂防线", scores: [0,3,0,2,1,1] },
+            { text: "🔄 中段切盘 / Mid Cutter —— 串联策应，灵活走位", scores: [1,2,0,1,2,2] },
+            { text: "🛡️ 防守大闸 / Defender —— 贴防破坏，制造失误", scores: [0,1,3,2,2,1] }
+        ]},
+        { text: "比赛进入焦灼时刻，你的本能反应是？", options: [
+            { text: "💡 冷静观察，寻找最优出盘线路", scores: [2,0,0,0,3,1] },
+            { text: "🏃 加速甩开防守，要盘冲击", scores: [0,3,0,2,0,1] },
+            { text: "🧱 贴身紧逼，让对方无法舒服接盘", scores: [0,1,3,1,2,0] },
+            { text: "🗣️ 鼓舞队友，执行团队战术", scores: [0,0,0,1,2,3] }
+        ]},
+        { text: "你的体能和耐力风格更符合？", options: [
+            { text: "🔥 全场持续折返跑，不知疲倦", scores: [0,1,0,3,0,1] },
+            { text: "⚡ 爆发力强，但需要间歇休息", scores: [0,2,0,1,1,0] },
+            { text: "🧘 节奏控制者，合理分配体力", scores: [0,0,1,2,2,1] },
+            { text: "🏋️ 力量型，对抗占优", scores: [0,1,2,2,0,0] }
+        ]},
+        { text: "最喜欢的飞盘战术风格？", options: [
+            { text: "📋 垂直堆叠 / Vert Stack —— 结构清晰", scores: [1,0,0,0,3,1] },
+            { text: "🌀 水平堆叠 / Ho Stack —— 空间流动", scores: [1,1,0,1,2,2] },
+            { text: "⚡ 快攻 / Fast Break —— 转换得分", scores: [0,3,1,1,1,1] },
+            { text: "🔒 区域防守 / Zone Defense —— 战术博弈", scores: [0,0,2,1,3,1] }
+        ]},
+        { text: "当队友失误导致丢盘，你会？", options: [
+            { text: "🤝 拍拍肩膀：下一分打回来 (团队优先)", scores: [0,0,0,0,1,3] },
+            { text: "📢 立刻沟通站位，调整防守", scores: [0,0,1,0,2,1] },
+            { text: "🏃 全力回追，争取防守补救", scores: [0,1,2,1,0,1] },
+            { text: "🧠 冷静复盘，提醒战术细节", scores: [1,0,0,0,3,1] }
+        ]},
+        { text: "你的反手/正手出盘水平？", options: [
+            { text: "✨ 双修精通，高低位弧线盘随意", scores: [3,0,0,0,1,0] },
+            { text: "💪 强力正手，长传稳定", scores: [2,1,0,0,1,0] },
+            { text: "🎯 精准反手，短传快且稳", scores: [2,0,0,0,1,1] },
+            { text: "📈 仍在打磨，但意识一流", scores: [1,0,0,0,2,2] }
+        ]},
+        { text: "在防守端，你的杀手锏是？", options: [
+            { text: "🦅 读盘预判，提前拦截", scores: [0,1,3,0,2,0] },
+            { text: "💨 跟防速度，逼迫失误", scores: [0,2,2,1,0,0] },
+            { text: "🛡️ 身体对抗，破坏接盘点", scores: [0,0,3,1,0,0] },
+            { text: "🧠 布局陷阱，诱导对手传盘", scores: [0,0,1,0,3,1] }
+        ]},
+        { text: "你觉得飞盘精神中最重要的是？", options: [
+            { text: "🤝 公正公平 & 避免身体接触", scores: [0,0,0,0,1,3] },
+            { text: "🎉 快乐飞盘，享受竞技", scores: [0,0,0,0,0,3] },
+            { text: "🏆 全力以赴，尊重对手", scores: [0,0,0,1,0,2] },
+            { text: "🧘 自我控制 & 场上礼仪", scores: [0,0,0,0,1,2] }
+        ]},
+        { text: "面对大风或恶劣天气，你会？", options: [
+            { text: "🎯 减少冒险盘，稳扎稳打", scores: [2,0,0,1,2,1] },
+            { text: "💨 利用速度跑位，制造简单机会", scores: [0,2,0,2,1,1] },
+            { text: "🧱 加强防守逼迫，争取失误转换", scores: [0,0,3,1,1,0] },
+            { text: "🧠 改变战术，使用小范围传导", scores: [1,0,0,0,3,1] }
+        ]},
+        { text: "你的无球跑动风格？", options: [
+            { text: "⚡ 突然启动，瞬间摆脱", scores: [0,3,0,1,1,0] },
+            { text: "🔄 持续晃动，寻找空隙", scores: [0,2,0,0,2,1] },
+            { text: "🎯 阅读防守，选择最佳时机", scores: [0,1,0,0,3,1] },
+            { text: "🛡️ 拉扯空间，为队友创造机会", scores: [0,1,0,1,2,2] }
+        ]},
+        { text: "队伍落后时，你如何激励团队？", options: [
+            { text: "📣 激情喊话，提高士气", scores: [0,1,0,1,0,3] },
+            { text: "📋 重新部署战术，稳扎稳打", scores: [0,0,0,0,3,2] },
+            { text: "💥 以身作则，拼搏每一分", scores: [0,2,1,2,1,1] },
+            { text: "🎯 承担更多控盘责任", scores: [2,0,0,1,1,2] }
+        ]},
+        { text: "你最想在飞盘圈获得什么称号？", options: [
+            { text: "👑 战术大脑 / 盘商天花板", scores: [1,0,0,0,3,1] },
+            { text: "🚀 风之子 / 深位收割机", scores: [0,3,0,1,0,1] },
+            { text: "🧱 铁锁防守 / 死亡缠绕", scores: [0,0,3,1,1,0] },
+            { text: "🤝 飞盘精神大使 / 团队粘合剂", scores: [0,0,0,1,1,3] }
+        ]}
+    ];
+
+    // ======================= 毒辣人格库（14种，向量范围0-10，带emoji毒舌描述）=======================
+    const PERSONALITIES = [
+        { name: "🧨 甩锅艺术家", desc: "你的甩盘技术不如甩锅技术。每次失误后‘我的我的’说得比谁都快，但下一手照样传给对手。队友称你为‘内鬼界的奥斯卡’。", vector: [3, 4, 2, 3, 7, 2] },
+        { name: "🐢 养生散步流", desc: "别人在冲刺你在遛弯，别人在拼盘你在思考晚餐。你的无球跑动像老年太极，防守漏人漏成筛子。唯一优点：省电。", vector: [2, 1, 1, 2, 2, 3] },
+        { name: "🎭 假动作影帝", desc: "你的假动作永远能晃飞自己，对手还没动你先摔了个狗啃泥。场边回放能剪出五分钟搞笑集锦，飞盘界的卓别林。", vector: [4, 5, 1, 3, 3, 2] },
+        { name: "🔧 盘场老六", desc: "永远蹲在没人注意的角落等捡漏，一旦被盯上立刻隐身。进攻端查无此人，防守端逛街大师。偶尔偷一个盘能吹一年。", vector: [3, 2, 2, 2, 5, 1] },
+        { name: "💥 蛮牛冲撞", desc: "把飞盘玩成橄榄球，每次cut像拆迁队附体。对手怕你，队友更怕你——因为你会把所有人都撞飞，包括自己人。", vector: [2, 7, 8, 7, 1, 1] },
+        { name: "🤯 战术过载", desc: "脑子里装了10086套战术，但手和脚完全跟不上。你比划的手势队友以为是外星密码，最后大家选择无视你。", vector: [3, 2, 1, 2, 9, 3] },
+        { name: "📉 反向核心", desc: "你的传盘精准度堪比导弹打蚊子——永远差十万八千里。每场稳定贡献5次直接出界+3次助攻对手，是对方的最佳第六人。", vector: [1, 3, 2, 3, 2, 2] },
+        { name: "☕ 气氛组组长", desc: "主要负责带零食、喊Nice和拍照发朋友圈。上场3分钟就叉腰喘气，防守全靠眼神。名言：‘我已经在精神上全力以赴了’。", vector: [1, 1, 1, 1, 1, 9] },
+        { name: "🎢 过山车选手", desc: "状态全看老天爷心情。上一秒一条龙得分，下一秒黄油手连掉三个盘。你永远不知道自己下一分会是神是鬼，队友心脏受不了。", vector: [5, 7, 4, 5, 4, 4] },
+        { name: "🔮 玄学控盘", desc: "你的出盘轨迹违反空气动力学，弧线诡异到队友对手一起懵。没人知道你要传给谁，包括你自己。接你的人需要买意外险。", vector: [6, 3, 2, 3, 2, 2] },
+        { name: "🗣️ 嘴炮王者", desc: "复盘时能写论文，上场就隐身。理论满分实战零分，最喜欢指导别人‘你应该怎么跑’，自己跑两步就喘。", vector: [2, 1, 1, 2, 8, 4] },
+        { name: "🍌 香蕉皮脚滑", desc: "你才是飞盘场上最大的危险源。关键分必定踩草皮、绊队友、脸刹滑铲。名场面制造机，盘圈博尔特——摔倒版。", vector: [2, 2, 1, 2, 1, 3] },
+        { name: "🧊 冰箱防守", desc: "你的防守比清晨的马路还宽敞，对手过你连假动作都懒得做。站桩式人形路障，唯一的防守贡献是占了一个名额。", vector: [1, 1, 1, 2, 1, 2] },
+        { name: "📦 接盘恐惧症", desc: "大空位接到盘像接到炸弹，立刻用更烂的姿势甩出去。永远不敢持盘超过0.5秒，队友跑出机会你也看不见。", vector: [2, 3, 1, 3, 1, 1] }
+    ];
+
+    let userScores = [0,0,0,0,0,0];
+    let answers = new Array(QUESTIONS.length).fill(null);
+    let currentQuestionIdx = 0;
+    let radarChartInstance = null;
+
+    // DOM 元素
+    const startScreen = document.getElementById('startScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const startBtn = document.getElementById('startBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const shareBtn = document.getElementById('shareResultBtn');
+    const questionTextSpan = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const qCounterSpan = document.getElementById('qCounter');
+    const qPercentSpan = document.getElementById('qPercent');
+    const progressFill = document.getElementById('progressFill');
+    const personalityNameSpan = document.getElementById('personalityName');
+    const personalityDescSpan = document.getElementById('personalityDesc');
+    const toastMsgDiv = document.getElementById('toastMsg');
+
+    function showToast(msg, duration=1800) {
+        toastMsgDiv.innerText = msg;
+        toastMsgDiv.style.opacity = "1";
+        setTimeout(() => toastMsgDiv.style.opacity = "0", duration);
+    }
+
+    function resetTest() {
+        userScores = [0,0,0,0,0,0];
+        answers = new Array(QUESTIONS.length).fill(null);
+        currentQuestionIdx = 0;
+        if (radarChartInstance) { radarChartInstance.destroy(); radarChartInstance = null; }
+    }
+
+    function recalcTotalScores() {
+        userScores = [0,0,0,0,0,0];
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            const optIdx = answers[i];
+            if (optIdx !== null) {
+                const optScores = QUESTIONS[i].options[optIdx].scores;
+                for (let d = 0; d < DIMENSIONS.length; d++) userScores[d] += optScores[d];
+            }
+        }
+    }
+
+    function matchPersonality(rawScores) {
+        const maxPossible = 12 * 3; // 36
+        const normalized = rawScores.map(v => (v / maxPossible) * 10);
+        let bestIdx = 0, minDist = Infinity;
+        for (let i = 0; i < PERSONALITIES.length; i++) {
+            const proto = PERSONALITIES[i].vector;
+            let dist = 0;
+            for (let d = 0; d < 6; d++) {
+                const diff = normalized[d] - proto[d];
+                dist += diff * diff;
+            }
+            dist = Math.sqrt(dist);
+            if (dist < minDist) { minDist = dist; bestIdx = i; }
+        }
+        return { personality: PERSONALITIES[bestIdx], normalizedScores: normalized };
+    }
+
+    function renderRadarChart(normalizedScores) {
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        if (radarChartInstance) radarChartInstance.destroy();
+        radarChartInstance = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: DIM_NAMES_CN,
+                datasets: [{
+                    label: '你的毒舌能力值',
+                    data: normalizedScores,
+                    backgroundColor: 'rgba(194, 126, 46, 0.25)',
+                    borderColor: '#c27e2e',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#c27e2e',
+                    pointBorderColor: '#fff',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: { r: { beginAtZero: true, max: 10, ticks: { stepSize: 2 }, grid: { color: '#e6cfb5' } } },
+                plugins: { tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw.toFixed(1)} 分` } } }
+            }
+        });
+    }
+
+    function showResult() {
+        if (answers.some(a => a === null)) { showToast("还有题目没选完，别想逃！", 1500); return false; }
+        recalcTotalScores();
+        const { personality, normalizedScores } = matchPersonality(userScores);
+        personalityNameSpan.innerText = personality.name;
+        personalityDescSpan.innerText = personality.desc;
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+        startScreen.classList.add('hidden');
+        renderRadarChart(normalizedScores);
+        return true;
+    }
+
+    function renderCurrentQuestion() {
+        const q = QUESTIONS[currentQuestionIdx];
+        questionTextSpan.innerText = q.text;
+        let optionsHtml = '';
+        q.options.forEach((opt, idx) => {
+            const isSelected = (answers[currentQuestionIdx] === idx);
+            const selectedClass = isSelected ? 'selected' : '';
+            let iconHtml = '<i class="fas fa-dice-d6"></i>';
+            if (idx === 0) iconHtml = '<i class="fas fa-hand-peace"></i>';
+            if (idx === 1) iconHtml = '<i class="fas fa-bolt"></i>';
+            if (idx === 2) iconHtml = '<i class="fas fa-shield-haltered"></i>';
+            if (idx === 3) iconHtml = '<i class="fas fa-users"></i>';
+            optionsHtml += `<div class="option-item ${selectedClass}" data-opt-index="${idx}">${iconHtml}<span>${opt.text}</span></div>`;
+        });
+        optionsContainer.innerHTML = optionsHtml;
+        document.querySelectorAll('.option-item').forEach(el => {
+            el.addEventListener('click', () => {
+                const optIndex = parseInt(el.dataset.optIndex);
+                answers[currentQuestionIdx] = optIndex;
+                recalcTotalScores();
+                renderCurrentQuestion();
+            });
+        });
+        const answeredCount = answers.filter(a => a !== null).length;
+        const percent = Math.floor((answeredCount / QUESTIONS.length) * 100);
+        qCounterSpan.innerText = `第${currentQuestionIdx+1}/${QUESTIONS.length}题`;
+        qPercentSpan.innerText = `${percent}%`;
+        progressFill.style.width = `${percent}%`;
+        prevBtn.disabled = (currentQuestionIdx === 0);
+        if (currentQuestionIdx === QUESTIONS.length - 1) nextBtn.innerHTML = '✨ 揭晓毒舌结果 ✨';
+        else nextBtn.innerHTML = '下一题 <i class="fas fa-arrow-right"></i>';
+    }
+
+    function onNext() {
+        if (answers[currentQuestionIdx] === null) { showToast("快选一个，别墨迹！", 1000); return; }
+        if (currentQuestionIdx === QUESTIONS.length - 1) {
+            if (answers.every(a => a !== null)) showResult();
+            else showToast(`还剩${answers.filter(a=>a===null).length}题，诚实点！`, 1200);
+        } else { currentQuestionIdx++; renderCurrentQuestion(); }
+    }
+    function onPrev() { if (currentQuestionIdx > 0) { currentQuestionIdx--; renderCurrentQuestion(); } }
+    function initTest() { resetTest(); renderCurrentQuestion(); startScreen.classList.add('hidden'); quizScreen.classList.remove('hidden'); resultScreen.classList.add('hidden'); }
+    function retakeTest() { resetTest(); initTest(); }
+    function shareResult() {
+        const name = personalityNameSpan.innerText;
+        const shortDesc = personalityDescSpan.innerText.slice(0, 70);
+        const shareText = `🤡【毒舌飞盘人格】我是${name}！${shortDesc}... 你敢来测测自己的真实面目吗？`;
+        if (navigator.clipboard) { navigator.clipboard.writeText(shareText).then(() => showToast("✅ 复制毒舌文案，快传出去", 1500)).catch(() => showToast("手动复制也行啦", 1000)); }
+        else {
+            let ta = document.createElement('textarea'); ta.value = shareText; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            showToast("📋 已复制，赶紧去祸害盘友", 1500);
+        }
+    }
+
+    startBtn.addEventListener('click', initTest);
+    nextBtn.addEventListener('click', onNext);
+    prevBtn.addEventListener('click', onPrev);
+    retakeBtn.addEventListener('click', retakeTest);
+    shareBtn.addEventListener('click', shareResult);
+</script>
+</body>
+</html>
